@@ -1,13 +1,9 @@
 import sys
 import os
-
-# Add project root to Python path
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(PROJECT_ROOT)
-
+import requests
 import streamlit as st
-from agent.agent import MacysAIAgent
 
+# Streamlit config
 st.set_page_config(
     page_title="Macy's AI Retail Agent",
     page_icon="🛍️",
@@ -17,9 +13,10 @@ st.set_page_config(
 st.title("🛍️ Macy’s Internal AI Retail Agent")
 st.caption("Policies • Returns • Retail Support")
 
-agent = MacysAIAgent()
+# Backend URL (production-friendly)
+BACKEND_URL = "http://127.0.0.1:8000/query"
 
-# Session state for chat history
+# Session state
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
@@ -36,9 +33,19 @@ if user_query:
         {"role": "user", "content": user_query}
     )
 
-    response = agent.run(user_query)
+    # Call FastAPI backend
+    response = requests.post(
+        BACKEND_URL,
+        json={"query": user_query},
+        timeout=10
+    )
 
-    st.chat_message("assistant").write(response)
+    if response.status_code == 200:
+        answer = response.json()["response"]
+    else:
+        answer = "Backend error. Please try again."
+
+    st.chat_message("assistant").write(answer)
     st.session_state.messages.append(
-        {"role": "assistant", "content": response}
+        {"role": "assistant", "content": answer}
     )
