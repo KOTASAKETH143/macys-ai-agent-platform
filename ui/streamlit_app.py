@@ -14,7 +14,9 @@ st.title("🛍️ Macy’s Internal AI Retail Agent")
 st.caption("Policies • Returns • Retail Support")
 
 # Backend URL (production-friendly)
-BACKEND_URL = "http://127.0.0.1:8000/query"
+BACKEND_URL = os.getenv(
+    "BACKEND_URL",
+    "http://localhost:8000/query")
 
 # Session state
 if "messages" not in st.session_state:

@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: macys-ai-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: macys-ai-ui
+  template:
+    metadata:
+      labels:
+        app: macys-ai-ui
+    spec:
+      containers:
+        - name: ui
+          image: macys-ai-ui
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8501
+          env:
+            - name: BACKEND_URL
+              value: "http://macys-ai-backend:8000/query"
